@@ -134,18 +134,100 @@ export const AGENT_DEFS = [
     streamFormat: 'claude-stream-json',
   },
   {
+    // Same `claude` binary as the canonical Claude Code adapter, but spawned
+    // with ANTHROPIC_BASE_URL pointed at a remote Ollama server. Ollama
+    // serves an Anthropic-Messages-compatible endpoint at the same port that
+    // its OpenAI /v1 path uses. Default target is 192.168.0.159:11434 (LAN
+    // GPU host); override via OLLAMA_HOST for a different machine.
+    //
+    // Listed AS A SEPARATE AGENT in the bottom-left dropdown so the model
+    // labels reflect what's actually running (qwen3-coder, deepseek-r1,
+    // gpt-oss, …) instead of lying about Sonnet/Opus.
+    //
+    // Note: `claude --version` and `claude --help` (used by probe) don't hit
+    // the API, so detection works without env injection. The env only gets
+    // applied at chat-spawn time via server.js.
+    id: 'claude-ollama',
+    name: 'Claude Code · via Ollama (192.168.0.159)',
+    bin: 'claude',
+    versionArgs: ['--version'],
+    helpArgs: ['--help'],
+    capabilityFlags: {
+      '--include-partial-messages': 'partialMessages',
+      '--add-dir': 'addDir',
+    },
+    env: {
+      ANTHROPIC_BASE_URL: process.env.OLLAMA_HOST || 'http://192.168.0.159:11434',
+      ANTHROPIC_AUTH_TOKEN: 'ollama',
+      ANTHROPIC_API_KEY: '',
+    },
+    // Ollama installed on 192.168.0.159 — TOOL-CAPABLE models only.
+    // Claude Code mandates function/tool calling; non-tool-supporting models
+    // (phi4, gemma3, codegemma, llava, moondream, qwen2.5vl) return HTTP 400
+    // "model does not support tools" and the chat dies on first turn.
+    // Verified tool-supporting at the Ollama-Anthropic layer:
+    //   qwen3-coder, qwen3, gpt-oss, deepseek-r1, devstral, mistral-small.
+    // qwq/qwen3 reasoning variants work but emit thinking-trace tokens that
+    // currently bleed through claude-stream-json — listed but flagged.
+    fallbackModels: [
+      DEFAULT_MODEL_OPTION,
+      { id: 'qwen3-coder:30b', label: 'Qwen3 Coder 30B (recommended)' },
+      { id: 'nishtahir/qwen3-coder-next:latest', label: 'Qwen3 Coder Next' },
+      { id: 'gpt-oss:20b', label: 'GPT-OSS 20B' },
+      { id: 'devstral:latest', label: 'Devstral' },
+      { id: 'SimonPu/Devstral-Small:latest', label: 'Devstral Small' },
+      { id: 'qwen3:32b', label: 'Qwen 3 32B' },
+      { id: 'mistral-small:22b', label: 'Mistral Small 22B' },
+      { id: 'deepseek-r1:32b', label: 'DeepSeek R1 32B (reasoning)' },
+      { id: 'deepseek-r1:70b', label: 'DeepSeek R1 70B (reasoning, slow)' },
+    ],
+    // Identical buildArgs to `claude` — same flags, same stream format.
+    buildArgs: (prompt, _imagePaths, extraAllowedDirs = [], options = {}) => {
+      const caps = agentCapabilities.get('claude-ollama') || {};
+      const args = [
+        '-p',
+        prompt,
+        '--output-format',
+        'stream-json',
+        '--verbose',
+      ];
+      if (caps.partialMessages) {
+        args.push('--include-partial-messages');
+      }
+      if (options.model && options.model !== 'default') {
+        args.push('--model', options.model);
+      }
+      const dirs = (extraAllowedDirs || []).filter(
+        (d) => typeof d === 'string' && d.length > 0,
+      );
+      if (dirs.length > 0 && caps.addDir !== false) {
+        args.push('--add-dir', ...dirs);
+      }
+      args.push('--permission-mode', 'bypassPermissions');
+      return args;
+    },
+    streamFormat: 'claude-stream-json',
+  },
+  {
     id: 'codex',
     name: 'Codex CLI',
     bin: 'codex',
     versionArgs: ['--version'],
     // Codex doesn't have a `models` subcommand; ship the most common ids
     // as a hint. Users can supply other ids via the custom-model input.
+    // May 2026 picks. `gpt-5.3-codex` is the CLI's own default and the only
+    // verified-working option (smoke-tested live, 9s round-trip). `o3-mini`
+    // is listed but with a known caveat: codex registers `web_search_preview`
+    // as a default tool which o3-mini rejects with HTTP 400 — works only if
+    // the user disables web search via `-c features.web_search=false`. Older
+    // o1-preview / o3-mini-2025-01-31 ids were dropped by the CLI in Jan
+    // 2026 — don't list them.
     fallbackModels: [
       DEFAULT_MODEL_OPTION,
-      { id: 'gpt-5-codex', label: 'gpt-5-codex' },
-      { id: 'gpt-5', label: 'gpt-5' },
-      { id: 'o3', label: 'o3' },
-      { id: 'o4-mini', label: 'o4-mini' },
+      { id: 'gpt-5.3-codex', label: 'GPT-5.3 Codex (verified, default)' },
+      { id: 'gpt-5.5', label: 'GPT-5.5 (flagship)' },
+      { id: 'o3-mini-high', label: 'o3-mini-high (cheap; disable web_search)' },
+      { id: 'o3-mini', label: 'o3-mini (disable web_search)' },
     ],
     reasoningOptions: [
       { id: 'default', label: 'Default' },
@@ -180,10 +262,31 @@ export const AGENT_DEFS = [
     name: 'Gemini CLI',
     bin: 'gemini',
     versionArgs: ['--version'],
+    // Gemini CLI 0.40+ refuses headless runs unless the working directory is
+    // marked trusted — without this env var the spawn returns "Approval mode
+    // overridden to default" and exits without ever calling the model. The
+    // OD daemon spawns gemini in `.od/projects/<id>/`, which the CLI's trust
+    // store has never seen. We force-trust at adapter level (the daemon owns
+    // these temp folders, the `--yolo` flag is already on, and the bypass is
+    // scoped to OD's own cwd). GEMINI_API_KEY is inherited from the parent
+    // shell (added to ~/.bashrc by the OD setup) — listed here only as a
+    // compat note for future readers.
+    env: {
+      GEMINI_CLI_TRUST_WORKSPACE: 'true',
+    },
+    // Picks reflect the v1beta /models endpoint as of May 2026 (Gemini 3 / 3.1
+    // family is shipping in preview). Cost-leader (`flash-lite-preview` at
+    // $0.25/$1.50 per 1M) is listed first so the dropdown defaults to the
+    // cheapest viable agent. Pro on top for jobs that need it. 2.5-flash kept
+    // as a stable fallback for users on older API keys.
     fallbackModels: [
       DEFAULT_MODEL_OPTION,
-      { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro' },
-      { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash' },
+      { id: 'gemini-3.1-flash-lite-preview', label: 'Gemini 3.1 Flash-Lite (cheapest, agentic)' },
+      { id: 'gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro (flagship)' },
+      { id: 'gemini-3-flash-preview', label: 'Gemini 3 Flash' },
+      { id: 'gemini-3-pro-preview', label: 'Gemini 3 Pro' },
+      { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (stable)' },
+      { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (stable)' },
     ],
     // Gemini reads from stdin when `-p` is omitted and stdin is a pipe.
     // Passing the full composed prompt as a CLI arg causes ENAMETOOLONG on

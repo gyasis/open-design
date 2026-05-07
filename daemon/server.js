@@ -1037,7 +1037,10 @@ export async function startServer({ port = 7456 } = {}) {
       // which causes `spawn ENAMETOOLONG` for any non-trivial prompt.
       const stdinMode = def.promptViaStdin ? 'pipe' : 'ignore';
       child = spawn(resolvedBin, args, {
-        env: { ...process.env },
+        // Adapter-declared env (e.g. ANTHROPIC_BASE_URL for the Ollama-backed
+        // Claude Code variant) wins over the parent's; fields not set in
+        // def.env still inherit from process.env.
+        env: { ...process.env, ...(def.env || {}) },
         stdio: [stdinMode, 'pipe', 'pipe'],
         cwd: cwd || undefined,
         shell: useShell,

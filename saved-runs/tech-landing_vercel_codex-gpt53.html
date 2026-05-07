@@ -1,0 +1,507 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Managed Business Data Models for SaaS Teams</title>
+  <style>
+    :root {
+      --bg:      oklch(98% 0.005 250);
+      --surface: oklch(100% 0 0);
+      --fg:      oklch(22% 0.02 240);
+      --muted:   oklch(50% 0.018 240);
+      --border:  oklch(90% 0.008 240);
+      --accent:  oklch(58% 0.16 145);
+
+      --font-display: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+      --font-body:    -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+      --font-mono:    'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .container {
+      width: min(1240px, calc(100vw - 48px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(6px);
+      background: color-mix(in oklch, var(--bg) 88%, white 12%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      font: 600 16px/1 var(--font-display);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--fg);
+      box-shadow: 0 0 0 1px color-mix(in oklch, var(--fg) 15%, white 85%);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .nav a { color: inherit; text-decoration: none; }
+
+    .btn {
+      border-radius: 8px;
+      border: 0;
+      font: 600 14px/1 var(--font-display);
+      padding: 10px 14px;
+      cursor: pointer;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-primary {
+      background: var(--fg);
+      color: white;
+      box-shadow: rgba(0, 0, 0, 0.08) 0 0 0 1px;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--fg);
+      box-shadow: rgba(0, 0, 0, 0.08) 0 0 0 1px;
+    }
+
+    main { padding: 30px 0 42px; }
+
+    section { margin-top: 22px; }
+
+    .panel {
+      background: var(--surface);
+      border-radius: 10px;
+      box-shadow:
+        rgba(0, 0, 0, 0.08) 0 0 0 1px,
+        rgba(0, 0, 0, 0.04) 0 2px 2px,
+        rgba(0, 0, 0, 0.04) 0 8px 8px -8px,
+        #fafafa 0 0 0 1px;
+    }
+
+    .hero {
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 26px;
+      align-items: end;
+    }
+
+    .eyebrow {
+      font: 500 12px/1.2 var(--font-mono);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font: 600 clamp(38px, 4.5vw, 62px)/1.03 var(--font-display);
+      letter-spacing: -0.04em;
+      text-wrap: balance;
+      max-width: 14ch;
+    }
+
+    .subhead {
+      margin: 14px 0 22px;
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 60ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-meta {
+      border-left: 1px solid var(--border);
+      padding-left: 20px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .meta-row b {
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .feature {
+      padding: 18px;
+      min-height: 198px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: color-mix(in oklch, var(--surface) 96%, var(--bg) 4%);
+    }
+
+    .feature h3 {
+      margin: 8px 0 10px;
+      font: 600 22px/1.15 var(--font-display);
+      letter-spacing: -0.02em;
+    }
+
+    .feature p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .kicker {
+      font: 500 11px/1 var(--font-mono);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stack {
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stack h2 {
+      margin: 0 0 14px;
+      font: 600 24px/1.15 var(--font-display);
+      letter-spacing: -0.02em;
+    }
+
+    .lane {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      background: var(--surface);
+    }
+
+    .lane-title {
+      font: 600 12px/1 var(--font-mono);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      color: var(--muted);
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 6px;
+      padding: 9px 10px;
+      font-size: 13px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chip span { color: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+
+    .arrow {
+      align-self: center;
+      font: 600 24px/1 var(--font-display);
+      color: var(--muted);
+      padding-top: 18px;
+    }
+
+    .logos {
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 140px repeat(4, 1fr);
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .logo-cell {
+      border-left: 1px solid var(--border);
+      min-height: 38px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .pricing {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .plan {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      display: grid;
+      gap: 10px;
+    }
+
+    .plan h3 {
+      margin: 0;
+      font: 600 19px/1.2 var(--font-display);
+      letter-spacing: -0.02em;
+    }
+
+    .price {
+      font: 600 30px/1 var(--font-display);
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price small {
+      font: 500 12px/1 var(--font-mono);
+      color: var(--muted);
+      margin-left: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .plan ul {
+      margin: 0;
+      padding-left: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .plan.popular {
+      border-color: color-mix(in oklch, var(--accent) 42%, var(--border) 58%);
+      box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent) 24%, transparent 76%);
+    }
+
+    .cta-band {
+      padding: 26px;
+      display: grid;
+      grid-template-columns: 1.2fr auto;
+      gap: 18px;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .cta-band h2 {
+      margin: 0 0 8px;
+      font: 600 30px/1.08 var(--font-display);
+      letter-spacing: -0.03em;
+    }
+
+    .cta-band p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    footer {
+      padding: 16px 0 8px;
+      color: var(--muted);
+      font: 500 11px/1.2 var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 1120px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-meta { border-left: 0; border-top: 1px solid var(--border); padding-left: 0; padding-top: 14px; }
+      .grid-3, .pricing { grid-template-columns: 1fr; }
+      .stack { grid-template-columns: 1fr; }
+      .arrow { display: none; }
+      .logos { grid-template-columns: 1fr 1fr; }
+      .logo-cell { border-left: 0; border-top: 1px solid var(--border); }
+      .cta-band { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand"><span class="brand-dot" aria-hidden="true"></span>ModelRail</div>
+      <nav class="nav" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#stack">Architecture</a>
+        <a href="#pricing">Pricing</a>
+        <button class="btn btn-primary">Book a demo</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel hero" data-od-id="hero">
+      <div>
+        <div class="eyebrow">Managed Business Data Models</div>
+        <h1>Ship trusted SaaS metrics in weeks, not quarters.</h1>
+        <p class="subhead">ModelRail delivers production-ready dbt model packs, change-safe lineage controls, and a governed semantic layer so VP Data teams stop rewriting the same metric logic every quarter.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary">Book a demo</button>
+          <button class="btn btn-ghost">View model catalog</button>
+        </div>
+      </div>
+      <aside class="hero-meta" aria-label="Buyer fit">
+        <div class="meta-row"><span>Buyer profile</span><b>VP Data / Head of Analytics</b></div>
+        <div class="meta-row"><span>Ideal company size</span><b>100–1000 employee SaaS</b></div>
+        <div class="meta-row"><span>Time to first governed KPI</span><b>&lt; 14 days</b></div>
+        <div class="meta-row"><span>Data stack support</span><b>Snowflake · BigQuery · Redshift</b></div>
+      </aside>
+    </section>
+
+    <section id="features" class="grid-3" data-od-id="pillars">
+      <article class="feature panel">
+        <div class="kicker">Pillar 01</div>
+        <h3>Pre-built dbt model packs</h3>
+        <p>Start with curated SaaS subject areas for ARR, retention, product usage, and revenue operations. Each pack includes tests, documentation, and versioned assumptions.</p>
+      </article>
+      <article class="feature panel">
+        <div class="kicker">Pillar 02</div>
+        <h3>Lineage-aware change management</h3>
+        <p>Every model update is impact-scored before merge. Downstream dashboards and semantic entities are flagged automatically, so breakage is caught before it reaches executives.</p>
+      </article>
+      <article class="feature panel">
+        <div class="kicker">Pillar 03</div>
+        <h3>Governed semantic layer</h3>
+        <p>Define certified metrics once and expose them to BI, reverse ETL, and notebooks with role-based access, freshness policies, and audit history built in.</p>
+      </article>
+    </section>
+
+    <section id="stack" class="panel stack" data-od-id="before-after">
+      <div>
+        <h2>Before: fragmented stack</h2>
+        <div class="lane">
+          <div class="lane-title">Local definitions + manual handoffs</div>
+          <div class="chip">Warehouse raw tables <span>Source</span></div>
+          <div class="chip">Team-specific dbt forks <span>Divergent</span></div>
+          <div class="chip">BI semantic logic per dashboard <span>Duplicated</span></div>
+          <div class="chip">Spreadsheet reconciliations <span>Manual</span></div>
+          <div class="chip">Metric disputes in exec review <span>Weekly</span></div>
+        </div>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div>
+        <h2>After: managed model delivery</h2>
+        <div class="lane">
+          <div class="lane-title">Single governed pipeline</div>
+          <div class="chip">Curated model packs <span>Versioned</span></div>
+          <div class="chip">Lineage impact checks <span>Pre-merge</span></div>
+          <div class="chip">Certified semantic entities <span>Reusable</span></div>
+          <div class="chip">Access + policy controls <span>Governed</span></div>
+          <div class="chip">Consistent board-level KPIs <span>Trusted</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="logos" aria-label="Selected customers" data-od-id="social-proof">
+      <div><strong>Trusted by data teams at:</strong></div>
+      <div class="logo-cell">NIMBUS CRM</div>
+      <div class="logo-cell">LOOPLY</div>
+      <div class="logo-cell">VECTORPAY</div>
+      <div class="logo-cell">PIPEFLOW</div>
+    </section>
+
+    <section id="pricing" class="pricing" data-od-id="pricing-teaser">
+      <article class="plan panel">
+        <h3>Starter</h3>
+        <div class="price">$2,500<small>/month</small></div>
+        <ul>
+          <li>2 model packs</li>
+          <li>1 production workspace</li>
+          <li>Email support</li>
+        </ul>
+      </article>
+      <article class="plan panel popular">
+        <h3>Team</h3>
+        <div class="price">$7,900<small>/month</small></div>
+        <ul>
+          <li>6 model packs + semantic governance</li>
+          <li>Lineage-aware change approvals</li>
+          <li>Slack + office hours support</li>
+        </ul>
+      </article>
+      <article class="plan panel">
+        <h3>Enterprise</h3>
+        <div class="price">Custom<small>annual</small></div>
+        <ul>
+          <li>Unlimited domains and entities</li>
+          <li>SSO, RBAC, and policy controls</li>
+          <li>Dedicated success architect</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="cta-band" data-od-id="final-cta">
+      <div>
+        <h2>Replace metric drift with a governed model system.</h2>
+        <p>See your stack mapped to managed model packs and a rollout plan in a 30-minute architecture session.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-primary">Book a demo</button>
+        <button class="btn btn-ghost">Talk to solutions</button>
+      </div>
+    </section>
+
+    <footer>
+      <span>ModelRail Platform</span>
+      <span>dbt models · lineage · semantic governance</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -21,3 +21,7 @@ tsconfig.tsbuildinfo
 
 # Commander task scratchpad; keep local task notes out of git by default.
 .task/
+
+# gemini-mcp's deep_research/state_manager.py drops deep_research.db into
+# whatever cwd it runs from. Keep local research state out of the repo.
+deep_research.db

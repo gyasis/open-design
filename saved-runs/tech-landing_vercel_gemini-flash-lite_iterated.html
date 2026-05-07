@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataStream | Managed Data Infrastructure</title>
+    <style>
+        :root {
+          --bg:      oklch(99% 0.002 240);
+          --surface: oklch(100% 0 0);
+          --fg:      oklch(18% 0.012 250);
+          --muted:   oklch(54% 0.012 250);
+          --border:  oklch(92% 0.005 250);
+          --accent:  oklch(58% 0.18 255);
+
+          --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+          --font-body:    -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+        }
+        body { font-family: var(--font-body); background: var(--bg); color: var(--fg); margin: 0; line-height: 1.5; }
+        .container { max-width: 1040px; margin: 0 auto; padding: 0 40px; }
+        header { padding: 32px 0; display: flex; justify-content: space-between; align-items: center; }
+        .hero { padding: 120px 0 80px; }
+        h1 { font-size: 56px; letter-spacing: -2.4px; font-weight: 600; margin: 0 0 24px; line-height: 1.1; }
+        h2 { font-size: 32px; letter-spacing: -1.28px; font-weight: 600; margin: 0 0 40px; }
+        .btn { padding: 10px 20px; background: var(--fg); color: var(--bg); border-radius: 6px; font-weight: 500; font-size: 14px; text-decoration: none; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .card { padding: 24px; border: 1px solid var(--border); border-radius: 8px; }
+        .stack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 80px; }
+        .logo-strip { display: flex; justify-content: space-between; padding: 40px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); color: var(--muted); font-size: 14px; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <header class="container">
+        <strong>DataStream</strong>
+        <a href="#" class="btn">Get Started</a>
+    </header>
+    <main class="container">
+        <section class="hero">
+            <h1>Managed business data models for modern SaaS.</h1>
+            <p style="font-size: 20px; color: var(--muted); max-width: 600px; margin-bottom: 40px;">Stop building plumbing. Ship reliable, governed semantic models in days with DataStream.</p>
+            <a href="#" class="btn">Request a Demo</a>
+        </section>
+
+        <section style="margin-bottom: 80px;">
+            <div class="grid">
+                <div class="card"><h3>Pre-built dbt model packs</h3><p style="color: var(--muted);">Production-ready models for core SaaS entities.</p></div>
+                <div class="card"><h3>Lineage-aware changes</h3><p style="color: var(--muted);">Impact analysis before you commit.</p></div>
+                <div class="card"><h3>Governed semantic layer</h3><p style="color: var(--muted);">Single source of truth for metrics.</p></div>
+            </div>
+        </section>
+
+        <section class="stack-grid">
+            <div class="card">
+                <h3>Before</h3>
+                <p style="color: var(--muted);">Disconnected dbt repos, manual lineage, divergent metric logic.</p>
+            </div>
+            <div class="card" style="border-color: var(--accent);">
+                <h3>After</h3>
+                <p style="color: var(--muted);">Governed model graph, automated lineage, unified source of truth.</p>
+            </div>
+        </section>
+
+        <section class="logo-strip">
+            <div>STRIPE</div>
+            <div>NOTION</div>
+            <div>VERCEL</div>
+            <div>LINEAR</div>
+        </section>
+
+        <section style="padding: 120px 0; text-align: center;">
+            <h2>Ready to ship trusted models?</h2>
+            <a href="#" class="btn">Talk to Engineering</a>
+        </section>
+    </main>
+</body>
+</html>

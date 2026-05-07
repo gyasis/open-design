@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DataStream | Managed Data Infrastructure</title>
+    <style>
+        :root {
+          --bg:      oklch(98% 0.005 250);
+          --surface: oklch(100% 0 0);
+          --fg:      oklch(22% 0.02 240);
+          --muted:   oklch(50% 0.018 240);
+          --border:  oklch(90% 0.008 240);
+          --accent:  oklch(58% 0.16 145);
+          --font-display: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+          --font-body:    -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+        body { font-family: var(--font-body); background: var(--bg); color: var(--fg); margin: 0; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        header { padding: 20px 0; border-bottom: 1px solid var(--border); }
+        .hero { text-align: center; padding: 100px 0; }
+        h1 { font-size: 48px; letter-spacing: -1.2px; font-family: var(--font-display); }
+        .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 60px 0; }
+        .card { border: 1px solid var(--border); padding: 20px; background: var(--surface); }
+        .pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 60px 0; }
+        .btn { padding: 10px 20px; background: var(--accent); color: white; text-decoration: none; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <header><div class="container"><strong>DataStream</strong></div></header>
+    <section class="hero container">
+        <h1>Managed business data models for modern SaaS.</h1>
+        <p>Eliminate data silos. Ship reliable, governed models in days, not months.</p>
+        <a href="#" class="btn">Get Started</a>
+    </section>
+    <section class="container">
+        <div class="features">
+            <div class="card"><h3>Pre-built dbt model packs</h3><p>Production-ready models for your core business entities.</p></div>
+            <div class="card"><h3>Lineage-aware change management</h3><p>Understand the impact of every schema change before it breaks downstream.</p></div>
+            <div class="card"><h3>Governed semantic layer</h3><p>One source of truth for your metrics and definitions.</p></div>
+        </div>
+    </section>
+    <section class="container">
+        <h2>Pricing</h2>
+        <div class="pricing">
+            <div class="card"><h3>Starter</h3><p>For early-stage teams.</p></div>
+            <div class="card"><h3>Team</h3><p>For growing analytics teams.</p></div>
+            <div class="card"><h3>Enterprise</h3><p>For scalable requirements.</p></div>
+        </div>
+    </section>
+</body>
+</html>

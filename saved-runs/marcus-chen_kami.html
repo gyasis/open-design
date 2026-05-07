@@ -1,0 +1,380 @@
+
+<!doctype html>
+<html lang="en">
+<head><script>(function(){
+  function makeStore(){
+    var data = {};
+    var api = {
+      getItem: function(k){ return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+      setItem: function(k, v){ data[k] = String(v); },
+      removeItem: function(k){ delete data[k]; },
+      clear: function(){ data = {}; },
+      key: function(i){ return Object.keys(data)[i] || null; }
+    };
+    Object.defineProperty(api, 'length', { get: function(){ return Object.keys(data).length; } });
+    return api;
+  }
+  function tryShim(name){
+    var works = false;
+    try { works = !!window[name] && typeof window[name].getItem === 'function'; void window[name].length; }
+    catch (_) { works = false; }
+    if (works) return;
+    try { Object.defineProperty(window, name, { configurable: true, value: makeStore() }); }
+    catch (_) { try { window[name] = makeStore(); } catch (__) {} }
+  }
+  tryShim('localStorage');
+  tryShim('sessionStorage');
+})();</script>
+<meta charset="utf-8">
+<title>Marcus Chen — Senior Data Engineer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root {
+  --parchment: #f5f4ed;
+  --ivory: #faf9f5;
+  --warm-sand: #e8e6dc;
+  --brand: #1B365D;
+  --ink-light: #2D5A8A;
+  --text: #141413;
+  --dark-warm: #3d3d3a;
+  --olive: #504e49;
+  --stone: #6b6a64;
+  --border: #e8e6dc;
+  --border-soft: #e5e3d8;
+  --tag-bg: #EEF2F7;
+  --serif: Charter, Georgia, Palatino, "Times New Roman", serif;
+  --mono: "JetBrains Mono", "SF Mono", Consolas, Monaco, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { background: #ece9dc; }
+body {
+  background: #ece9dc;
+  color: var(--text);
+  font-family: var(--serif);
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.page {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 11mm 13mm;
+  margin: 18pt auto;
+  background: var(--parchment);
+  font-size: 9.2pt;
+  line-height: 1.42;
+  color: var(--text);
+  box-shadow: 0 4pt 24pt rgba(0, 0, 0, 0.06);
+}
+
+@media print {
+  html, body { background: var(--parchment); }
+  .page {
+    margin: 0;
+    box-shadow: none;
+    width: 210mm;
+    min-height: 297mm;
+  }
+  @page { size: A4; margin: 0; }
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 24pt;
+  padding-bottom: 10pt;
+  margin-bottom: 14pt;
+  border-bottom: 0.5pt solid var(--border);
+}
+.header h1 {
+  font-size: 28pt;
+  font-weight: 500;
+  line-height: 1.0;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.header .role {
+  font-size: 10pt;
+  color: var(--olive);
+  margin-top: 5pt;
+  letter-spacing: 0.01em;
+}
+.header .contact {
+  font-size: 8.5pt;
+  color: var(--stone);
+  text-align: right;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.header .contact a {
+  color: var(--brand);
+  text-decoration: none;
+}
+.header .contact .row { white-space: nowrap; }
+
+.section { margin-top: 11pt; break-inside: avoid; }
+.section-title {
+  font-family: var(--serif);
+  font-size: 13pt;
+  font-weight: 500;
+  line-height: 1;
+  border-left: 2.5pt solid var(--brand);
+  border-radius: 1.5pt;
+  padding-left: 8pt;
+  margin-bottom: 7pt;
+  color: var(--text);
+}
+
+.summary p {
+  font-size: 10pt;
+  line-height: 1.5;
+  color: var(--dark-warm);
+  text-wrap: pretty;
+  max-width: 165mm;
+}
+
+.role-block { break-inside: avoid; }
+.role-block + .role-block { margin-top: 9pt; }
+.role-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12pt;
+  margin-bottom: 1pt;
+}
+.role-head .org {
+  font-size: 10.5pt;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -0.002em;
+}
+.role-head .org .at {
+  color: var(--stone);
+  font-weight: 400;
+  margin: 0 2pt;
+}
+.role-head .org .company { color: var(--brand); }
+.role-head .dates {
+  font-size: 8.5pt;
+  color: var(--stone);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.role-meta {
+  font-size: 8.5pt;
+  color: var(--stone);
+  margin-bottom: 5pt;
+  letter-spacing: 0.005em;
+}
+
+.role-block ul { list-style: none; padding: 0; }
+.role-block ul li {
+  position: relative;
+  padding-left: 12pt;
+  margin-bottom: 2.5pt;
+  color: var(--dark-warm);
+  text-wrap: pretty;
+}
+.role-block ul li::before {
+  content: "\2013";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--brand);
+  font-weight: 500;
+}
+.role-block ul li strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.featured-tag {
+  display: inline-block;
+  background: var(--tag-bg);
+  color: var(--brand);
+  font-size: 7pt;
+  font-weight: 600;
+  padding: 1pt 4pt;
+  border-radius: 2pt;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-left: 4pt;
+  vertical-align: 1.5pt;
+  font-family: var(--serif);
+}
+
+.metric {
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: 70pt 1fr;
+  row-gap: 4pt;
+  column-gap: 14pt;
+  font-size: 9pt;
+  line-height: 1.45;
+  break-inside: avoid;
+}
+.skills-grid .label {
+  color: var(--stone);
+  font-size: 7.5pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding-top: 1.5pt;
+}
+.skills-grid .items { color: var(--dark-warm); }
+.skills-grid .items strong { color: var(--text); font-weight: 500; }
+.skills-grid .items .dot { color: var(--border); margin: 0 5pt; font-weight: 400; }
+
+.edu {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12pt;
+  font-size: 10pt;
+  break-inside: avoid;
+}
+.edu .school { font-weight: 500; color: var(--text); }
+.edu .degree { color: var(--olive); }
+.edu .meta { font-size: 8.5pt; color: var(--stone); margin-top: 1pt; }
+.edu .dates {
+  font-size: 8.5pt;
+  color: var(--stone);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.footer {
+  margin-top: 16pt;
+  padding-top: 6pt;
+  border-top: 0.5pt solid var(--border);
+  font-size: 7.5pt;
+  color: var(--stone);
+  letter-spacing: 0.04em;
+  display: flex;
+  justify-content: space-between;
+}
+.footer .ref { font-family: var(--mono); }
+</style>
+</head>
+<body>
+<main class="page" data-od-id="resume-page">
+
+  <header class="header" data-od-id="resume-header">
+    <div>
+      <h1>Marcus Chen</h1>
+      <div class="role">Senior Data Engineer&ensp;·&ensp;Healthcare data systems &amp; clinical-research infrastructure</div>
+    </div>
+    <div class="contact">
+      <div class="row">Oakland, California</div>
+      <div class="row"><a href="mailto:marcus.chen@hey.com">marcus.chen@hey.com</a></div>
+      <div class="row"><a href="https://linkedin.com/in/marcusjchen">linkedin.com/in/marcusjchen</a></div>
+      <div class="row"><a href="https://github.com/mjchen">github.com/mjchen</a></div>
+    </div>
+  </header>
+
+  <section class="section summary" data-od-id="resume-summary">
+    <h2 class="section-title">Summary</h2>
+    <p>Senior data engineer with eight years building production data systems for clinical research and provider-side analytics. Specialised in HIPAA-grade ETL, dbt-on-Snowflake warehouses, and privacy-preserving ML infrastructure for partner-shared cohorts at the <span class="metric">40M-patient</span> scale. Comfortable in the seam between data engineering, regulatory compliance, and applied ML.</p>
+  </section>
+
+  <section class="section" data-od-id="resume-experience">
+    <h2 class="section-title">Experience</h2>
+
+    <div class="role-block">
+      <div class="role-head">
+        <div class="org">Staff Data Engineer<span class="at">·</span><span class="company">Verana Health</span></div>
+        <div class="dates">Mar 2023 — Present</div>
+      </div>
+      <div class="role-meta">San Francisco, CA&ensp;·&ensp;Real-world evidence platform for ophthalmology &amp; neurology&ensp;·&ensp;Series E</div>
+      <ul>
+        <li>Architected the <strong>Clinical-Trial Pipeline</strong><span class="featured-tag">Featured</span> — Airflow-orchestrated ingest of 12 RCT data feeds (eCRF, central lab, imaging metadata) into an OMOP CDM warehouse on Snowflake; cut investigator-facing query turnaround from <span class="metric">~6 hr</span> to <span class="metric">12 min</span> and made the cohort-builder UI usable mid-meeting.</li>
+        <li>Designed a <strong>Privacy-Preserving ML Platform</strong><span class="featured-tag">Featured</span> — federated training across 7 partner sites with differential-privacy noise injection (ε ≤ 1.5) and k-anonymity gating on outputs; enabled disease-progression model training on <span class="metric">40M</span> longitudinal patient records without raw PHI ever leaving partner perimeters.</li>
+        <li>Mentor 4 engineers; instituted an internal dbt style guide and CI ruleset that lifted green-rate from <span class="metric">71% → 96%</span> over two quarters.</li>
+        <li>Owns the privacy-budget tracker that legal cites in two active master-services agreements with pharma sponsors.</li>
+      </ul>
+    </div>
+
+    <div class="role-block">
+      <div class="role-head">
+        <div class="org">Senior Data Engineer<span class="at">·</span><span class="company">Flatiron Health</span></div>
+        <div class="dates">Aug 2020 — Mar 2023</div>
+      </div>
+      <div class="role-meta">New York, NY&ensp;·&ensp;Oncology real-world data&ensp;·&ensp;acq. by Roche</div>
+      <ul>
+        <li>Owned the <strong>HIPAA-Compliant ETL</strong><span class="featured-tag">Featured</span> moving raw EHR exports (Epic, Cerner, athenahealth) through de-identification, tokenisation, and curation; processed <span class="metric">2.4 TB/day</span> with row-level lineage and SOC 2 audit evidence baked into the DAG itself, not bolted on.</li>
+        <li>Migrated 380+ legacy Redshift transformations to dbt-on-Snowflake; reduced compute spend <span class="metric">38%</span> and shrank model-doc drift from "stale by 6 weeks" to "≤ 24 hr" via a doc-as-code CI gate.</li>
+        <li>Stood up Great Expectations + Monte Carlo coverage on the curation layer; cut downstream PI-team escalations <span class="metric">62%</span> YoY and gave on-call something to actually triage.</li>
+        <li>Co-authored the internal de-identification playbook (Safe Harbor + Expert Determination paths) used by every new data partnership since 2022.</li>
+      </ul>
+    </div>
+
+    <div class="role-block">
+      <div class="role-head">
+        <div class="org">Data Engineer<span class="at">·</span><span class="company">Health Catalyst</span></div>
+        <div class="dates">Jul 2018 — Aug 2020</div>
+      </div>
+      <div class="role-meta">Salt Lake City, UT&ensp;·&ensp;Provider-side analytics &amp; population health</div>
+      <ul>
+        <li>Built provider-network ingest for <span class="metric">22 hospital systems</span> (HL7 v2 + FHIR R4) on AWS Glue → Snowflake; standardised mapping to a shared OMOP layer used by 9 downstream analytics teams.</li>
+        <li>Wrote the first internal "data contract" spec — schema-validation gate at the publish step that blocked <span class="metric">140+</span> silent breakages over 18 months and made the platform team stop being the bug-tracker.</li>
+        <li>Shipped a Looker → Mode migration covering 60 dashboards with zero-downtime cutover via dual-write reconciliation.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="resume-skills">
+    <h2 class="section-title">Skills</h2>
+    <div class="skills-grid">
+      <div class="label">Languages</div>
+      <div class="items"><strong>Python</strong> <span class="dot">·</span> SQL <span class="dot">·</span> Bash <span class="dot">·</span> TypeScript <span class="dot">·</span> Scala (legacy Spark)</div>
+
+      <div class="label">Data Stack</div>
+      <div class="items"><strong>dbt</strong> <span class="dot">·</span> <strong>Snowflake</strong> <span class="dot">·</span> <strong>Airflow</strong> <span class="dot">·</span> dlt <span class="dot">·</span> Apache Spark <span class="dot">·</span> Kafka <span class="dot">·</span> Apache Iceberg</div>
+
+      <div class="label">Cloud / Infra</div>
+      <div class="items">AWS (S3, Glue, Lambda, IAM, KMS, PrivateLink) <span class="dot">·</span> GCP (BigQuery) <span class="dot">·</span> Terraform <span class="dot">·</span> Docker <span class="dot">·</span> GitHub Actions</div>
+
+      <div class="label">Quality &amp; Obs.</div>
+      <div class="items">Great Expectations <span class="dot">·</span> Monte Carlo <span class="dot">·</span> OpenLineage <span class="dot">·</span> Datadog <span class="dot">·</span> row-level audit lineage <span class="dot">·</span> data contracts</div>
+
+      <div class="label">ML / Privacy</div>
+      <div class="items">scikit-learn <span class="dot">·</span> PyTorch (training-pipeline scope) <span class="dot">·</span> differential privacy <span class="dot">·</span> federated learning <span class="dot">·</span> k-anonymity / l-diversity <span class="dot">·</span> Opacus</div>
+
+      <div class="label">Healthcare</div>
+      <div class="items">HL7 v2 <span class="dot">·</span> FHIR R4 <span class="dot">·</span> OMOP CDM v5.4 <span class="dot">·</span> HIPAA <span class="dot">·</span> 21 CFR Part 11 <span class="dot">·</span> de-identification (Safe Harbor + Expert Determination)</div>
+    </div>
+  </section>
+
+  <section class="section" data-od-id="resume-education">
+    <h2 class="section-title">Education</h2>
+    <div class="edu">
+      <div>
+        <div><span class="school">University of California, Berkeley</span> <span class="degree">— B.S. Computer Science</span></div>
+        <div class="meta">EECS honors track&ensp;·&ensp;coursework in distributed systems, databases, applied statistics</div>
+      </div>
+      <div class="dates">2014 — 2018</div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>References available on request.</div>
+    <div class="ref">marcus-chen-resume · 2026</div>
+  </footer>
+
+</main>
+</body>
+</html>
